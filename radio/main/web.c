@@ -6,8 +6,10 @@
 #include <string.h>
 #include <strings.h>
 #include "esp_attr.h"
+#include "esp_app_format.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
+#include "esp_ota_ops.h"
 #include "esp_rom_crc.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -996,6 +998,68 @@ static esp_err_t h_import(httpd_req_t *req)
 /**
  * @brief A path of the server
  */
+// Receives a firmware image and writes it to the other OTA slot.
+static esp_err_t h_update(httpd_req_t *req)
+{
+    if (req->content_len == 0)
+        return send_error(req, "400 Bad Request", "missing");
+    const esp_partition_t *const target = esp_ota_get_next_update_partition(NULL);
+    if (!target)
+        return send_error(req, "500 Internal Server Error", "storage");
+    if (req->content_len > target->size)
+        return send_error(req, "400 Bad Request", "large");
+
+    esp_ota_handle_t ota = 0;
+    esp_err_t err = esp_ota_begin(target, req->content_len, &ota);
+    if (err != ESP_OK)
+    {
+        ESP_LOGW(TAG, "OTA begin falhou: %s", esp_err_to_name(err));
+        return send_error(req, "500 Internal Server Error", "storage");
+    }
+
+    size_t left = req->content_len;
+    while (left > 0)
+    {
+        const size_t want = left < sizeof s_buf ? left : sizeof s_buf;
+        const size_t n = receive(req, s_buf, want);
+        if (n == 0)
+        {
+            esp_ota_abort(ota);
+            ESP_LOGW(TAG, "OTA cancelada: conexao interrompida");
+            return ESP_FAIL;
+        }
+        err = esp_ota_write(ota, s_buf, n);
+        if (err != ESP_OK)
+        {
+            esp_ota_abort(ota);
+            ESP_LOGW(TAG, "OTA escrita falhou: %s", esp_err_to_name(err));
+            return send_error(req, "500 Internal Server Error", "storage");
+        }
+        left -= n;
+    }
+
+    err = esp_ota_end(ota);
+    if (err != ESP_OK)
+    {
+        ESP_LOGW(TAG, "OTA invalida: %s", esp_err_to_name(err));
+        return send_error(req, "400 Bad Request", "invalid");
+    }
+    err = esp_ota_set_boot_partition(target);
+    if (err != ESP_OK)
+    {
+        ESP_LOGW(TAG, "OTA boot falhou: %s", esp_err_to_name(err));
+        return send_error(req, "500 Internal Server Error", "storage");
+    }
+
+    ESP_LOGI(TAG, "OTA gravada em %s (%u bytes), reiniciando", target->label, (unsigned)req->content_len);
+    begin_json();
+    json_add(&s_json, "{\"ok\":true,\"bytes\":%u}", (unsigned)req->content_len);
+    esp_err_t e = send_json(req, "200 OK");
+    vTaskDelay(pdMS_TO_TICKS(300));
+    esp_restart();
+    return e;
+}
+
 typedef struct
 {
     const char *path;                    ///< path without the query
@@ -1025,6 +1089,7 @@ static const route_t s_post[] = {
     { "/api/wifi", h_wifi, true, false },
     { "/api/import", h_import, false, true },
     { "/api/sd", h_sd, false, false },
+    { "/api/update", h_update, false, true },
 };
 
 static const route_t *find_route(const route_t *routes, int count, const char *uri)

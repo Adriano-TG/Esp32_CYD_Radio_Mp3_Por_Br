@@ -59,6 +59,10 @@ Regras da mesclagem:
 
 - Mostra redes e permite conectar informando a senha.
 
+## Atualiza??o de firmware (OTA pela web)
+
+Na aba **Sistema**, use **Atualizar firmware** para enviar o arquivo `cyd_radio.bin` pela rede Wi-Fi. O r?dio grava o firmware na parti??o OTA inativa e reinicia automaticamente. N?o desligue durante o envio/grava??o. Configura??es e emissoras s?o mantidas.
+
 ## Seguran?a
 
 A interface web n?o tem senha. Use apenas na sua rede local e n?o exponha o r?dio para a internet (sem redirecionamento de porta).

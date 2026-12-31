@@ -2,17 +2,17 @@
 
 **Idioma: Português (Brasil) + English (documentação técnica também em inglês)** | Projeto original: [DIYLAB-DE/CYD-Radio](https://github.com/DIYLAB-DE/CYD-Radio)
 
-[Gravador web (projeto original)](https://diylab-de.github.io/CYD-Radio/) | [Instalação (pt-BR)](docs/INSTALLATION.pt-br.md) | [Installation (EN)](docs/INSTALLATION.md) | [Interface web (pt-BR)](docs/WEB-INTERFACE.pt-br.md) | [Web interface (EN)](docs/WEB-INTERFACE.md) | [Guia do usuário](docs/USER-GUIDE.md) | [Como funciona](docs/HOW-IT-WORKS.md)
+[Instalação (pt-BR)](docs/INSTALLATION.pt-br.md) | [Installation (EN)](docs/INSTALLATION.md) | [Interface web (pt-BR)](docs/WEB-INTERFACE.pt-br.md) | [Web interface (EN)](docs/WEB-INTERFACE.md) | [Guia do usuário](docs/USER-GUIDE.md) | [Como funciona](docs/HOW-IT-WORKS.md)
 
 O CYD-Radio transforma o "Cheap Yellow Display" em um rádio de internet com tela sensível ao toque. A placa amarela é todo o hardware existente: ela busca a emissora pelo Wi-Fi, decodifica o áudio, **envia** o som por Bluetooth para sua caixa de som ou fone de ouvido, reproduz arquivos MP3 de um cartão SD e serve sua própria interface web ao mesmo tempo. Se preferir um cabo, conecte um pequeno módulo DAC e ouça pelo aparelho de som.
 
 Esta versão foi adaptada e otimizada para o CYD (ESP32-2432S028R) por **Adriano Tavares**, com interface, logs, console serial, documentação e lista padrão de emissoras **em português do Brasil (pt-BR)**, mantendo o inglês como idioma alternativo. A lista embutida traz 70 emissoras brasileiras com stream MP3 por HTTP (transmissões HTTPS continuam funcionando apenas pela saída DAC). Também inclui melhoria para adicionar emissoras digitando na interface web/console ou importando uma lista pelo cartão SD.
 
-## Instalação: [abra o gravador web no navegador](https://diylab-de.github.io/CYD-Radio/)
+## Instalação (sem web flasher)
 
-## Primeiros passos: [abra o guia ilustrado (PDF)](docs/CYD-Radio-First-Steps.pdf)
+Grave o firmware pelo USB com `esptool`/ESP-IDF usando o arquivo `.bin` do build. Depois, as próximas atualizações podem ser feitas pela própria interface web do rádio (aba **Sistema** -> **Atualizar firmware**), enviando o `cyd_radio.bin`.
 
-Conecte a placa ao computador por USB, abra o gravador web e siga os passos. Além do navegador, você não precisa de nenhum programa. O guia mostra todo o caminho, da placa nova até a primeira emissora, com muitas imagens e as teclas mais importantes em uma folha para imprimir. Todas as formas de instalar o firmware estão descritas em [Instalação](docs/INSTALLATION.md#install-with-the-web-flasher).
+Guia completo: [Instalação (pt-BR)](docs/INSTALLATION.pt-br.md) | [Installation (EN)](docs/INSTALLATION.md).
 
 [<img src="docs/images/radio.jpg" alt="CYD-Radio tocando uma emissora, com um módulo DAC conectado e um tigre de brinquedo atrás" width="720">](docs/USER-GUIDE.md)
 
@@ -234,4 +234,4 @@ Como a mesclagem funciona:
 - **Permissões adicionais**: [ADDITIONAL-PERMISSION.md](ADDITIONAL-PERMISSION.md)
 - Bibliotecas e fontes de terceiros mantêm suas próprias licenças; veja [Licenças](docs/LICENSES.md).
 
-[Voltar ao topo](#cyd-radio-versao-em-portugues-do-brasil) | [Instalação](docs/INSTALLATION.md) | [Guia do usuário](docs/USER-GUIDE.md) | [Como funciona](docs/HOW-IT-WORKS.md)
+[Voltar ao topo](#esp32_cyd_radio_mp3_por_br) | [Instalação](docs/INSTALLATION.md) | [Guia do usuário](docs/USER-GUIDE.md) | [Como funciona](docs/HOW-IT-WORKS.md)

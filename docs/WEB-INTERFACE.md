@@ -112,6 +112,10 @@ Under **System**, **Other Wi-Fi** opens the form for another network. Tap **Sear
 
 The **time zone** is the same setting as on the display. **Info** shows the version, the address, the MAC address and the number of MP3 files on the card. **Restart radio** switches the radio off and on again, all settings are kept.
 
+## Firmware update (web OTA)
+
+In **System**, use **Update firmware** to upload a `cyd_radio.bin` file over Wi-Fi. The radio writes the firmware to the inactive OTA slot and restarts automatically. Do not power off during the upload/write. Settings and the station list are kept.
+
 ## Security
 
 - **There is no password.** Everyone in your Wi-Fi can operate the radio. In a shared Wi-Fi, a guest network can separate it from others.

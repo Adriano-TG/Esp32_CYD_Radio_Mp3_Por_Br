@@ -340,6 +340,8 @@ dialog::backdrop { background: #000B; }
 <dt data-text="card"></dt><dd id="card"></dd>
 </dl>
 <div class="btns"><button id="restart" class="wide" data-text="restart"></button></div>
+<p class="note" data-text="updateHint" style="margin-top:14px"></p>
+<div class="btns"><button id="update" class="wide" data-text="update"></button><input id="fwfile" type="file" accept=".bin,application/octet-stream" hidden></div>
 </div>
 </section>
 </main>
@@ -429,7 +431,7 @@ const TEXTS = {
     otherWifi: 'Outro Wi-Fi', joinNote: 'Se não der certo com o novo Wi-Fi, o rádio volta ao anterior. Enquanto isso ele não toca.', search: 'Procurar redes', searching: 'Procurando, isso leva alguns segundos...', searchNone: 'Nenhuma rede encontrada. Você também pode digitar o nome.',
     ssid: 'Nome da rede Wi-Fi', password: 'Senha', showPassword: 'Mostrar senha', connect: 'Conectar', open: 'aberta', joinInvalid: 'Confira o nome e a senha. A senha tem pelo menos 8 caracteres.',
     joinRunning: 'O rádio está trocando de Wi-Fi. Depois ele pode ter outro endereço; ele aparece na tela em "Wi-Fi".', joinOk: 'O rádio está conectado ao novo Wi-Fi.', joinFailed: 'Não deu certo. O rádio voltou ao Wi-Fi anterior.',
-    info: 'Info', version: 'Versão', address: 'No navegador', mac: 'Endereço MAC', card: 'Cartão SD', restart: 'Reiniciar rádio', restartTitle: 'Reiniciar o rádio?', restartText: 'Isso leva alguns segundos.', restartNow: 'Reiniciar', restarting: 'O rádio está reiniciando...',
+    info: 'Info', version: 'Versão', address: 'No navegador', mac: 'Endereço MAC', card: 'Cartão SD', restart: 'Reiniciar rádio', restartTitle: 'Reiniciar o rádio?', restartText: 'Isso leva alguns segundos.', restartNow: 'Reiniciar', restarting: 'O rádio está reiniciando...', update: 'Atualizar firmware', updateHint: 'Selecione o arquivo cyd_radio.bin para atualizar pelo Wi-Fi. O r?dio vai reiniciar.', updateTitle: 'Atualizar firmware?', updateText: 'O arquivo selecionado ser? gravado no r?dio: {0}. N?o desligue durante a atualiza??o.', updateNow: 'Atualizar', updating: 'Enviando firmware...', updateDone: 'Atualiza??o conclu?da. O r?dio est? reiniciando...', updateFailed: 'Falha na atualiza??o: ',
     offline: 'Sem conexão com o rádio. A página continua tentando.',
     errors: {
       large: 'O arquivo é grande demais.', noList: 'Este não é uma lista de emissoras.', damaged: 'O arquivo está corrompido.', incomplete: 'O arquivo está incompleto.', version: 'O arquivo pertence a outra versão que este rádio não consegue ler.',
@@ -469,7 +471,7 @@ const TEXTS = {
     otherWifi: 'Other Wi-Fi', joinNote: 'If the new Wi-Fi does not work, the radio returns to the previous one. It does not play during that time.', search: 'Search for networks', searching: 'Searching, this takes a few seconds...', searchNone: 'No network found. You can also type in the name.',
     ssid: 'Name of the Wi-Fi network', password: 'Password', showPassword: 'Show password', connect: 'Connect', open: 'open', joinInvalid: 'Please check the name and the password. A password has at least 8 characters.',
     joinRunning: 'The radio is changing its Wi-Fi. It may have another address afterwards, you find it on its display under "Wi-Fi".', joinOk: 'The radio is connected to the new Wi-Fi.', joinFailed: 'That did not work. The radio is back in the previous Wi-Fi.',
-    info: 'Info', version: 'Version', address: 'In the browser', mac: 'MAC address', card: 'SD card', restart: 'Restart radio', restartTitle: 'Restart the radio?', restartText: 'This takes a few seconds.', restartNow: 'Restart', restarting: 'The radio is restarting...',
+    info: 'Info', version: 'Version', address: 'In the browser', mac: 'MAC address', card: 'SD card', restart: 'Restart radio', restartTitle: 'Restart the radio?', restartText: 'This takes a few seconds.', restartNow: 'Restart', restarting: 'The radio is restarting...', update: 'Update firmware', updateHint: 'Select the cyd_radio.bin file to update over Wi-Fi. The radio will restart.', updateTitle: 'Update firmware?', updateText: 'The selected file will be written to the radio: {0}. Do not turn it off during the update.', updateNow: 'Update', updating: 'Uploading firmware...', updateDone: 'Update finished. The radio is restarting...', updateFailed: 'Update failed: ',
     offline: 'No connection to the radio. The page keeps trying.',
     errors: {
       large: 'The file is too large.', noList: 'This is not a station list.', damaged: 'The file is damaged.', incomplete: 'The file is incomplete.', version: 'The file belongs to another version that this radio cannot read.',
@@ -1495,6 +1497,24 @@ byId('restart').onclick = async () => {
   ask('/api/do', 'restart').catch(() => {});
   message(text('restarting'));
 };
+
+async function updateFirmware(file) {
+  if (!file) return;
+  if (!await question(text('updateTitle'), text('updateText', file.name), text('updateNow'))) return;
+  message(text('updating'), 0);
+  try {
+    const r = await fetch('/api/update', { method: 'POST', headers: { 'X-CYD-Radio': '1' }, body: file, signal: AbortSignal.timeout(180000) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Refusal(data);
+    message(text('updateDone'), 0);
+  } catch (e) {
+    if (e instanceof Refusal) message(text('updateFailed') + errorText(e.answer), MESSAGE_LONG_MS);
+    else message(text('updateFailed') + (e && e.message ? e.message : ''), MESSAGE_LONG_MS);
+  }
+}
+
+byId('update').onclick = () => byId('fwfile').click();
+byId('fwfile').onchange = () => { const f = byId('fwfile').files[0]; byId('fwfile').value = ''; updateFirmware(f); };
 byId('message').onclick = () => message('');
 document.onkeydown = e => { if (e.key === 'Escape') message(''); };
 document.onvisibilitychange = () => { if (!document.hidden) poll(); else clearTimeout(pollTimer); };

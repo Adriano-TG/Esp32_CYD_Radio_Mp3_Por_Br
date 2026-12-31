@@ -1,6 +1,10 @@
-# CYD-Radio (versão em português do Brasil)
+# Esp32_CYD_Radio_Mp3_Por_Br
+
+Rádio web MP3 para **ESP32-2432S028R (Cheap Yellow Display / CYD)** com tela touch, Bluetooth A2DP, player SD, interface web e OTA — versão em português (pt-BR) por Adriano-TG, baseada no projeto original DIYLAB-DE.
 
 **Idioma: Português (Brasil) + English (documentação técnica também em inglês)** | Projeto original: [DIYLAB-DE/CYD-Radio](https://github.com/DIYLAB-DE/CYD-Radio)
+
+**GitHub topics (sugestão):** `esp32`, `cyd`, `cheap-yellow-display`, `esp32-2432s028r`, `internet-radio`, `mp3`, `bluetooth-a2dp`, `esp-idf`, `iot`, `sd-card`, `web-ui`, `ota`, `pt-br`
 
 [Instalação (pt-BR)](docs/INSTALLATION.pt-br.md) | [Installation (EN)](docs/INSTALLATION.md) | [Interface web (pt-BR)](docs/WEB-INTERFACE.pt-br.md) | [Web interface (EN)](docs/WEB-INTERFACE.md) | [Guia do usuário](docs/USER-GUIDE.md) | [Como funciona](docs/HOW-IT-WORKS.md)
 
